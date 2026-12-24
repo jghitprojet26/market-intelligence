@@ -1,0 +1,201 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Market Intelligence Terminal</title>
+<style>
+:root{--bg:#050505;--panel:#141414;--amber:#F8AE3C;--white:#F6F6F4;--muted:#A4894A;--green:#74FB5F;--red:#FB5147;--blue:#1D3C91;--cyan:#7FB0FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:13px ui-monospace,Menlo,Consolas,monospace;padding:12px}
+.shell{max-width:1100px;margin:auto;border:3px solid var(--amber);border-radius:18px;overflow:hidden}
+.top{background:var(--amber);color:#080808;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;font-weight:900;gap:12px}
+.top small{font-weight:700}
+.toolbar{display:flex;gap:8px;align-items:center}
+.btn{background:#080808;color:var(--amber);border:1px solid var(--amber);padding:9px 12px;font:inherit;border-radius:5px}
+.btn:disabled{opacity:.5}
+.status{padding:8px 14px;color:var(--muted);font-size:11px;border-bottom:1px solid #332819}
+.nav{display:flex;background:#111;overflow:auto}
+.nav button{flex:1;min-width:100px;border:0;border-right:1px solid #333;padding:12px 8px;background:#202020;color:white;font:inherit}
+.nav button.active{background:var(--amber);color:#080808;font-weight:bold}
+.view{display:none;padding:12px}
+.view.active{display:block}
+.bar{background:var(--blue);padding:9px 11px;font-weight:bold;margin:0 -12px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.panel{background:var(--panel);padding:11px;border:1px solid #282828;border-radius:4px}
+.metric{font-size:22px;color:var(--amber);font-weight:bold}
+.muted{color:var(--muted)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:9px;padding:10px 8px;border-bottom:1px solid #252525;align-items:center}
+.day{color:var(--amber);font-weight:bold}
+.name{font-weight:bold}
+.sub{font-size:10px;color:var(--muted);margin-top:4px}
+.count{text-align:right;color:var(--amber);font-weight:bold}
+.tag{font-size:10px;color:var(--cyan)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.tabs button{background:#1D3C91;color:white;border:0;padding:8px 10px;font:inherit}
+.tabs button.active{background:var(--amber);color:#111}
+.asset{display:flex;justify-content:space-between;gap:8px;padding:8px;background:#111;border-bottom:1px solid #292929}
+.asset b{display:block}
+.asset small{color:var(--muted)}
+.right{text-align:right}
+.foot{padding:10px 14px;color:var(--muted);font-size:10px;border-top:1px solid #34291b}
+.notice{border-left:3px solid var(--amber);padding:9px;background:#17130d;color:#ddd;margin:10px 0;font-size:11px}
+.empty{padding:18px;background:#111;color:var(--muted);line-height:1.6}
+@media(min-width:760px){body{padding:24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.view{padding:18px}.bar{margin-left:-18px;margin-right:-18px}.row{grid-template-columns:100px minmax(0,1fr) 110px}.shell{min-height:90vh}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+<div>MARKET INTELLIGENCE <small>/ TERMINAL V1</small></div>
+<div class="toolbar"><span id="clock">--:--:--</span><button class="btn" id="refresh">↻ ACTUALISER</button></div>
+</header>
+<div class="status" id="status">INITIALISATION · aucune donnée présumée</div>
+<nav class="nav">
+<button class="active" data-view="today">01 AUJOURD’HUI</button>
+<button data-view="terminal">02 TERMINAL</button>
+<button data-view="sonar">03 SONAR</button>
+<button data-view="calendar">04 CALENDRIER</button>
+<button data-view="watch">05 WATCHLIST</button>
+</nav>
+<section class="view active" id="today">
+<div class="bar">1) SYNTHÈSE DE MARCHÉ</div>
+<div class="grid">
+<div class="panel"><div class="muted">ACTIFS SUIVIS</div><div class="metric">22</div><small class="muted">Actions, crypto et industrie</small></div>
+<div class="panel"><div class="muted">COURS DISPONIBLES</div><div class="metric" id="available">-- / 22</div><small class="muted">Dernière tentative : <span id="updated">jamais</span></small></div>
+<div class="panel"><div class="muted">ALERTES DE THÈSE</div><div class="metric">N/D</div><small class="muted">Aucune thèse importée</small></div>
+<div class="panel"><div class="muted">RISQUE PORTEFEUILLE</div><div class="metric">N/D</div><small class="muted">Positions et pondérations requises</small></div>
+</div>
+<div class="bar" style="margin-top:14px">2) MOUVEMENTS DE LA WATCHLIST</div>
+<div id="movers" class="empty">Appuie sur ACTUALISER pour tenter la récupération des cotations.</div>
+<div class="notice">Cours indicatifs, potentiellement différés. Pas de performance de portefeuille sans quantités et prix de revient.</div>
+</section>
+<section class="view" id="terminal">
+<div class="bar">TERMINAL · ACTUALITÉS & MARCHÉ</div>
+<div class="grid">
+<div class="panel"><b>FIL MACRO</b><p class="muted">Flux d’actualités non connecté dans cette version.</p><small>Aucun titre inventé.</small></div>
+<div class="panel"><b>SURVEILLANCE</b><p class="muted">Variations disponibles dans Watchlist après actualisation.</p><small>Source : Yahoo Finance Chart API.</small></div>
+</div>
+<div class="notice">Connexions prévues : query1.finance.yahoo.com et nfs.faireconomy.media.</div>
+</section>
+<section class="view" id="sonar">
+<div class="bar">SONAR · FLUX DES INVESTISSEURS</div>
+<div class="grid">
+<div class="panel"><b>DIRIGEANTS</b><div class="metric">N/D</div><small class="muted">Déclarations non connectées</small></div>
+<div class="panel"><b>FONDS & INSTITUTIONS</b><div class="metric">N/D</div><small class="muted">Déclarations non connectées</small></div>
+<div class="panel"><b>ÉLUS / CONGRESS</b><div class="metric">N/D</div><small class="muted">Déclarations non connectées</small></div>
+<div class="panel"><b>CONFIANCE DES SIGNAUX</b><div class="metric">N/D</div><small class="muted">Aucune donnée vérifiée</small></div>
+</div>
+<div class="empty">Le Sonar reste vide tant qu’une source primaire vérifiable n’est pas branchée.</div>
+</section>
+<section class="view" id="calendar">
+<div class="bar">CALENDRIER · AGENDA ÉCONOMIQUE</div>
+<div class="tabs">
+<button class="active" data-cal="agenda">AGENDA</button>
+<button data-cal="released">PUBLIÉS</button>
+<button data-cal="banks">BANQUES</button>
+</div>
+<div id="events" class="empty">Actualisation du calendrier via Fair Economy, si la source répond.</div>
+<div class="notice">Les résultats publiés ne seront jamais déduits ou inventés.</div>
+</section>
+<section class="view" id="watch">
+<div class="bar">WATCHLIST · 22 ACTIFS</div>
+<div class="tabs">
+<button class="active" data-group="all">TOUS</button>
+<button data-group="tech">TECH</button>
+<button data-group="health">SANTÉ</button>
+<button data-group="industry">INDUSTRIE</button>
+<button data-group="china">CHINE</button>
+<button data-group="crypto">CRYPTO</button>
+</div>
+<div id="assets"></div>
+</section>
+<footer class="foot">MARKET INTELLIGENCE TERMINAL · V1 HTML · données non garanties en temps réel · aucun tracking, publicité ou script tiers.</footer>
+</main>
+<script>
+"use strict";
+const HOSTS=new Set(["query1.finance.yahoo.com","nfs.faireconomy.media"]);
+const ASSETS=[
+["Alphabet A","GOOGL","tech"],["Amazon","AMZN","tech"],["Microsoft","MSFT","tech"],["Nvidia","NVDA","tech"],["Strategy","MSTR","tech"],["IREN","IREN","tech"],["Bitcoin","BTC-USD","crypto"],["Ethereum","ETH-USD","crypto"],["Hims","HIMS","health"],["ASML","ASML","tech"],["Novo Nordisk","NVO","health"],["Micron Technology","MU","tech"],["AMD","AMD","tech"],["Marvell","MRVL","tech"],["Canaan","CAN","tech"],["Sanofi","SAN.PA","health"],["Vallourec","VK.PA","industry"],["Linde","LIN","industry"],["Eli Lilly","LLY","health"],["Air Liquide","AI.PA","industry"],["Alibaba","BABA","china"],["JD.com","JD","china"]];
+let quotes={},events=[],activeCal="agenda";
+const $=id=>document.getElementById(id);
+function fetchSafe(url){const u=new URL(url);if(u.protocol!=="https:"||!HOSTS.has(u.hostname))throw Error("Domaine non autorisé");return fetch(u,{signal:AbortSignal.timeout(12000)});}
+function money(v,c){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:v>1000?1:2}).format(v)+" "+(c||"");}
+function renderAssets(group="all"){
+const list=ASSETS.filter(a=>group==="all"||a[2]===group);
+$("assets").innerHTML=list.map(a=>{
+const q=quotes[a[1]],ok=q&&Number.isFinite(q.price);
+const cls=ok&&Number.isFinite(q.change)?(q.change>=0?"green":"red"):"muted";
+return `<div class="asset"><div><b>${a[0]}</b><small>${a[1]}</small></div><div class="right"><b>${ok?money(q.price,q.currency):"INDISP."}</b><small class="${cls}">${ok&&Number.isFinite(q.change)?(q.change>0?"+":"")+q.change.toFixed(2).replace(".",",")+" %":"—"}</small></div></div>`;
+}).join("");
+}
+async function refreshQuotes(){
+let ok=0;
+for(const [name,symbol] of ASSETS){
+try{
+const r=await fetchSafe("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1d&interval=5m");
+if(!r.ok)throw Error("HTTP "+r.status);
+const j=await r.json(),x=j.chart?.result?.[0];
+if(!x)throw Error("Donnée absente");
+const closes=(x.indicators?.quote?.[0]?.close||[]).filter(Number.isFinite);
+const price=closes.length?closes[closes.length-1]:x.meta?.regularMarketPrice;
+const prev=x.meta?.chartPreviousClose||x.meta?.previousClose;
+if(!Number.isFinite(price))throw Error("Cours absent");
+quotes[symbol]={price,change:Number.isFinite(prev)?(price/prev-1)*100:null,currency:x.meta.currency||""};
+ok++;
+}catch(e){quotes[symbol]=null;}
+}
+$("available").textContent=ok+" / 22";
+$("updated").textContent=new Date().toLocaleTimeString("fr-FR");
+renderAssets(document.querySelector("[data-group].active")?.dataset.group||"all");
+renderMovers();
+$("status").textContent="COTATIONS · "+ok+"/22 reçues · "+new Date().toLocaleString("fr-FR");
+}
+function renderMovers(){
+const rows=ASSETS.map(a=>({a,q:quotes[a[1]]})).filter(x=>x.q&&Number.isFinite(x.q.change)).sort((x,y)=>Math.abs(y.q.change)-Math.abs(x.q.change)).slice(0,8);
+$("movers").innerHTML=rows.length?rows.map(x=>`<div class="asset"><b>${x.a[0]} <small>${x.a[1]}</small></b><b class="${x.q.change>=0?"green":"red"}">${x.q.change>0?"+":""}${x.q.change.toFixed(2).replace(".",",")} %</b></div>`).join(""):"Aucune variation exploitable reçue.";
+}
+async function refreshCalendar(){
+try{
+const r=await fetchSafe("https://nfs.faireconomy.media/ff_calendar_thisweek.json");
+if(!r.ok)throw Error("HTTP "+r.status);
+const j=await r.json();events=Array.isArray(j)?j:[];
+renderCalendar();
+}catch(e){$("events").textContent="Calendrier indisponible : "+e.message;}
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderCalendar(){
+const now=Date.now();
+const rows=events.filter(e=>e.date&&(!e.impact||/high|medium/i.test(e.impact))).map(e=>({...e,ts:Date.parse(e.date)})).filter(e=>Number.isFinite(e.ts)).sort((a,b)=>a.ts-b.ts);
+const shown=activeCal==="agenda"?rows.filter(e=>e.ts>now).slice(0,12):activeCal==="released"?rows.filter(e=>e.ts<=now&&e.ts>now-30*864e5).reverse().slice(0,12):[];
+if(activeCal==="banks"){$("events").innerHTML='<div class="empty">Décisions des banques centrales : N/D si absentes du flux.</div>';return;}
+$("events").innerHTML=shown.length?shown.map(e=>{
+const d=new Date(e.ts),days=Math.ceil((e.ts-now)/864e5);
+return `<div class="row"><div><div class="day">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short"})}</div><div>${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</div></div><div><div class="name">${esc(e.title||"Événement")}</div><div class="sub"><span class="tag">${esc(e.country||"")}</span> · PRÉV ${esc(e.forecast||"N/D")} · AV ${esc(e.previous||"N/D")}</div></div><div class="count">${days===0?"AUJ.":"J-"+days}<div class="sub">${esc(e.impact||"")}</div></div></div>`;
+}).join(""):"Aucun événement dans cette vue.";
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
+document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.view));
+});
+document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-group]").forEach(x=>x.classList.toggle("active",x===b));
+renderAssets(b.dataset.group);
+});
+document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-cal]").forEach(x=>x.classList.toggle("active",x===b));
+activeCal=b.dataset.cal;renderCalendar();
+});
+$("refresh").onclick=async()=>{
+$("refresh").disabled=true;$("status").textContent="ACTUALISATION EN COURS…";
+await refreshQuotes();await refreshCalendar();$("refresh").disabled=false;
+};
+function tick(){$("clock").textContent=new Date().toLocaleTimeString("fr-FR");}
+setInterval(tick,1000);tick();renderAssets();
+</script>
+</body>
+</html>
