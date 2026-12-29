@@ -1,201 +1,85 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050505">
-<title>Market Intelligence Terminal</title>
+<meta name="theme-color" content="#090d13">
+<title>Market Intelligence Terminal — V2</title>
 <style>
-:root{--bg:#050505;--panel:#141414;--amber:#F8AE3C;--white:#F6F6F4;--muted:#A4894A;--green:#74FB5F;--red:#FB5147;--blue:#1D3C91;--cyan:#7FB0FF}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font:13px ui-monospace,Menlo,Consolas,monospace;padding:12px}
-.shell{max-width:1100px;margin:auto;border:3px solid var(--amber);border-radius:18px;overflow:hidden}
-.top{background:var(--amber);color:#080808;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;font-weight:900;gap:12px}
-.top small{font-weight:700}
-.toolbar{display:flex;gap:8px;align-items:center}
-.btn{background:#080808;color:var(--amber);border:1px solid var(--amber);padding:9px 12px;font:inherit;border-radius:5px}
-.btn:disabled{opacity:.5}
-.status{padding:8px 14px;color:var(--muted);font-size:11px;border-bottom:1px solid #332819}
-.nav{display:flex;background:#111;overflow:auto}
-.nav button{flex:1;min-width:100px;border:0;border-right:1px solid #333;padding:12px 8px;background:#202020;color:white;font:inherit}
-.nav button.active{background:var(--amber);color:#080808;font-weight:bold}
-.view{display:none;padding:12px}
-.view.active{display:block}
-.bar{background:var(--blue);padding:9px 11px;font-weight:bold;margin:0 -12px 10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.panel{background:var(--panel);padding:11px;border:1px solid #282828;border-radius:4px}
-.metric{font-size:22px;color:var(--amber);font-weight:bold}
-.muted{color:var(--muted)}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:9px;padding:10px 8px;border-bottom:1px solid #252525;align-items:center}
-.day{color:var(--amber);font-weight:bold}
-.name{font-weight:bold}
-.sub{font-size:10px;color:var(--muted);margin-top:4px}
-.count{text-align:right;color:var(--amber);font-weight:bold}
-.tag{font-size:10px;color:var(--cyan)}
-.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
-.tabs button{background:#1D3C91;color:white;border:0;padding:8px 10px;font:inherit}
-.tabs button.active{background:var(--amber);color:#111}
-.asset{display:flex;justify-content:space-between;gap:8px;padding:8px;background:#111;border-bottom:1px solid #292929}
-.asset b{display:block}
-.asset small{color:var(--muted)}
-.right{text-align:right}
-.foot{padding:10px 14px;color:var(--muted);font-size:10px;border-top:1px solid #34291b}
-.notice{border-left:3px solid var(--amber);padding:9px;background:#17130d;color:#ddd;margin:10px 0;font-size:11px}
-.empty{padding:18px;background:#111;color:var(--muted);line-height:1.6}
-@media(min-width:760px){body{padding:24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.view{padding:18px}.bar{margin-left:-18px;margin-right:-18px}.row{grid-template-columns:100px minmax(0,1fr) 110px}.shell{min-height:90vh}}
+:root{color-scheme:dark;--bg:#090d13;--panel:#121a24;--line:#293747;--txt:#edf2f7;--muted:#91a0b0;--amber:#e5ad4b;--blue:#6ca9df;--green:#62c89a;--red:#ed7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0d141d;border-bottom:1px solid var(--line);padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;letter-spacing:1.2px;font-size:13px}.brand span{color:var(--amber)}.stamp{font-size:11px;color:var(--muted);margin-top:3px}
+button{font:inherit;cursor:pointer}.refresh{border:1px solid var(--amber);background:#201b12;color:var(--amber);border-radius:8px;padding:9px 11px;font-size:12px;font-weight:750}
+nav{display:flex;gap:5px;overflow:auto;padding:9px 12px;background:#0d141d;border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:4}
+nav button{white-space:nowrap;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted);padding:9px 12px;font-size:11px;font-weight:750}
+nav button.active{background:var(--amber);color:#15110a;border-color:var(--amber)}
+main{max-width:1120px;margin:auto;padding:14px 12px 40px}.view{display:none}.view.active{display:block}
+h1{font-size:23px;margin:6px 0 4px}h2{font-size:14px;letter-spacing:.8px;color:var(--blue);margin:22px 0 10px;text-transform:uppercase}
+.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px;min-width:0}.k{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.v{font-size:23px;font-weight:800;margin:5px 0;font-variant-numeric:tabular-nums}.amber{color:var(--amber)}.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}
+.banner{background:#211c12;border:1px solid #554324;border-left:3px solid var(--amber);padding:11px 12px;border-radius:7px;margin:12px 0;font-size:12px}.banner.redline{background:#211519;border-color:#603239;border-left-color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row strong{font-size:13px}.right{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:3px 6px;font-size:10px;color:var(--muted)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse;min-width:470px;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);background:#17212d}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:7px 10px;border-radius:6px;font-size:11px}.tabs button.active{color:var(--amber);border-color:var(--amber)}
+.asset{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.asset small{display:block;color:var(--muted);font-size:10px}.asset .right{font-weight:700}
+input{width:100%;padding:10px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--txt);margin:5px 0 10px}
+footer{max-width:1120px;margin:auto;padding:12px;color:var(--muted);font-size:10px;border-top:1px solid var(--line)}
+@media(min-width:700px){main{padding:24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}header{padding-left:max(15px,calc((100vw - 1080px)/2));padding-right:max(15px,calc((100vw - 1080px)/2))}}
 </style>
 </head>
 <body>
-<main class="shell">
-<header class="top">
-<div>MARKET INTELLIGENCE <small>/ TERMINAL V1</small></div>
-<div class="toolbar"><span id="clock">--:--:--</span><button class="btn" id="refresh">↻ ACTUALISER</button></div>
-</header>
-<div class="status" id="status">INITIALISATION · aucune donnée présumée</div>
-<nav class="nav">
-<button class="active" data-view="today">01 AUJOURD’HUI</button>
-<button data-view="terminal">02 TERMINAL</button>
-<button data-view="sonar">03 SONAR</button>
-<button data-view="calendar">04 CALENDRIER</button>
-<button data-view="watch">05 WATCHLIST</button>
+<header><div><div class="brand">MARKET <span>INTELLIGENCE</span> / V2</div><div class="stamp">TERMINAL SONAR · <span id="clock">--:--</span> · SNAPSHOT 23–24/12/2026</div></div><button class="refresh" id="refresh">↻ ACTUALISER</button></header>
+<nav>
+<button class="active" data-tab="today">AUJOURD’HUI</button><button data-tab="portfolio">PORTEFEUILLE</button><button data-tab="sonar">SONAR</button><button data-tab="zones">ZONES</button><button data-tab="calendar">CALENDRIER</button>
 </nav>
+<main>
 <section class="view active" id="today">
-<div class="bar">1) SYNTHÈSE DE MARCHÉ</div>
-<div class="grid">
-<div class="panel"><div class="muted">ACTIFS SUIVIS</div><div class="metric">22</div><small class="muted">Actions, crypto et industrie</small></div>
-<div class="panel"><div class="muted">COURS DISPONIBLES</div><div class="metric" id="available">-- / 22</div><small class="muted">Dernière tentative : <span id="updated">jamais</span></small></div>
-<div class="panel"><div class="muted">ALERTES DE THÈSE</div><div class="metric">N/D</div><small class="muted">Aucune thèse importée</small></div>
-<div class="panel"><div class="muted">RISQUE PORTEFEUILLE</div><div class="metric">N/D</div><small class="muted">Positions et pondérations requises</small></div>
+<h1>Vue de pilotage</h1><div class="muted tiny">Lecture rapide · données importées du classeur, pas de flux temps réel certifié.</div>
+<div class="grid" style="margin-top:13px">
+<div class="card"><div class="k">Valeur portefeuille</div><div class="v amber">10 048,68 €</div><div class="tiny">Instantané du classeur</div></div>
+<div class="card"><div class="k">Régime de marché</div><div class="v amber">TRANSITION</div><div class="tiny">Confirmé · 3 signaux sur 5</div></div>
+<div class="card"><div class="k">PRU manquants</div><div class="v red">29</div><div class="tiny">P&amp;L latent non calculable</div></div>
+<div class="card"><div class="k">Zone d’accumulation</div><div class="v">0</div><div class="tiny">Aucune valeur dans la zone</div></div>
 </div>
-<div class="bar" style="margin-top:14px">2) MOUVEMENTS DE LA WATCHLIST</div>
-<div id="movers" class="empty">Appuie sur ACTUALISER pour tenter la récupération des cotations.</div>
-<div class="notice">Cours indicatifs, potentiellement différés. Pas de performance de portefeuille sans quantités et prix de revient.</div>
+<div class="banner redline"><b>Priorité :</b> renseigner les 29 prix de revient et examiner la concentration Bitcoin. BTC représente 46,24 % du portefeuille, au-dessus du plafond de 20 % défini dans le classeur.</div>
+<h2>Signaux de risque</h2><div class="card">
+<div class="row"><div><strong>Bitcoin</strong><div class="tiny">Poids portefeuille · limite 20 %</div></div><div class="right red"><strong>46,24 %</strong><div class="tiny">Dépassement</div></div></div>
+<div class="row"><div><strong>Thème Bitcoin</strong><div class="tiny">Limite 40 %</div></div><div class="right red"><strong>47 %</strong><div class="tiny">Dépassement</div></div></div>
+<div class="row"><div><strong>Stress des 3 premières lignes</strong><div class="tiny">Hypothèse de choc −20 %</div></div><div class="right red"><strong>−14,72 %</strong><div class="tiny">Impact portefeuille estimé</div></div></div>
+<div class="row"><div><strong>Thèses signalées menacées</strong><div class="tiny">À examiner, pas invalidées</div></div><div class="right amber"><strong>3</strong><div class="tiny">Keel Infrastructure · Sivers · Canaan</div></div></div></div>
+<h2>Actions prioritaires</h2><div class="card"><div class="row"><strong>1 · Saisir les prix de revient</strong><span class="pill">P&amp;L</span></div><div class="row"><strong>2 · Vérifier la concentration BTC</strong><span class="pill">RISQUE</span></div><div class="row"><strong>3 · Contrôler le signal SOX / MM200</strong><span class="pill">PHASE 3</span></div></div>
 </section>
-<section class="view" id="terminal">
-<div class="bar">TERMINAL · ACTUALITÉS & MARCHÉ</div>
-<div class="grid">
-<div class="panel"><b>FIL MACRO</b><p class="muted">Flux d’actualités non connecté dans cette version.</p><small>Aucun titre inventé.</small></div>
-<div class="panel"><b>SURVEILLANCE</b><p class="muted">Variations disponibles dans Watchlist après actualisation.</p><small>Source : Yahoo Finance Chart API.</small></div>
-</div>
-<div class="notice">Connexions prévues : query1.finance.yahoo.com et nfs.faireconomy.media.</div>
+<section class="view" id="portfolio">
+<h1>Portefeuille</h1><div class="grid">
+<div class="card"><div class="k">Valeur totale</div><div class="v amber">10 048,68 €</div></div><div class="card"><div class="k">Liquidités</div><div class="v">0 €</div></div><div class="card"><div class="k">Lignes détenues</div><div class="v">29</div></div><div class="card"><div class="k">Performance</div><div class="v red">N/D</div><div class="tiny">PRU non renseignés</div></div></div>
+<h2>Principales positions connues</h2><div class="tablewrap"><table><thead><tr><th>Actif</th><th class="num">Valeur</th><th class="num">Poids</th></tr></thead><tbody>
+<tr><td>Bitcoin</td><td class="num">4 646,68 €</td><td class="num red">46,24 %</td></tr><tr><td>Ethereum</td><td class="num">1 477,04 €</td><td class="num">14,70 %</td></tr><tr><td>ASML</td><td class="num">1 271,80 €</td><td class="num">12,66 %</td></tr><tr><td>Micron Technology</td><td class="num">720,xx €</td><td class="num">7,17 %</td></tr><tr><td>Microsoft</td><td class="num">433,xx €</td><td class="num">4,31 %</td></tr></tbody></table></div>
+<p class="tiny">Les valeurs Micron et Microsoft sont approximées à partir des pondérations exportées, pas des montants comptables exacts. Les 3 premières lignes totalisent 7 395,52 €.</p>
+<h2>Qualité des données</h2><div class="banner">Plus-value latente, performance historique, effet change et frais d’achat : indisponibles dans l’export. Moins de deux relevés historiques exploitables.</div>
 </section>
 <section class="view" id="sonar">
-<div class="bar">SONAR · FLUX DES INVESTISSEURS</div>
-<div class="grid">
-<div class="panel"><b>DIRIGEANTS</b><div class="metric">N/D</div><small class="muted">Déclarations non connectées</small></div>
-<div class="panel"><b>FONDS & INSTITUTIONS</b><div class="metric">N/D</div><small class="muted">Déclarations non connectées</small></div>
-<div class="panel"><b>ÉLUS / CONGRESS</b><div class="metric">N/D</div><small class="muted">Déclarations non connectées</small></div>
-<div class="panel"><b>CONFIANCE DES SIGNAUX</b><div class="metric">N/D</div><small class="muted">Aucune donnée vérifiée</small></div>
-</div>
-<div class="empty">Le Sonar reste vide tant qu’une source primaire vérifiable n’est pas branchée.</div>
+<h1>Sonar</h1><div class="banner">Aucune nouvelle déclaration ou transaction vérifiée n’est importée dans cette version. Pas de signal fabriqué.</div>
+<div class="grid"><div class="card"><div class="k">Thèses validées</div><div class="v green">27</div></div><div class="card"><div class="k">À surveiller</div><div class="v amber">8</div></div><div class="card"><div class="k">Invalidées</div><div class="v">0</div></div><div class="card"><div class="k">À définir</div><div class="v">0</div></div></div>
+<h2>Thèses signalées menacées</h2><div class="card"><div class="row"><strong>Keel Infrastructure</strong><span class="pill">À REVÉRIFIER</span></div><div class="row"><strong>Sivers Semiconductors</strong><span class="pill">À REVÉRIFIER</span></div><div class="row"><strong>Canaan (ADR)</strong><span class="pill">À REVÉRIFIER</span></div></div>
+</section>
+<section class="view" id="zones">
+<h1>Zones &amp; régime</h1><div class="grid"><div class="card"><div class="k">S&amp;P 500 vs MM200</div><div class="v red">−0,13 %</div></div><div class="card"><div class="k">SOX vs MM200</div><div class="v red">−11,17 %</div></div><div class="card"><div class="k">VIX</div><div class="v">15,68</div></div><div class="card"><div class="k">MM50 vs MM200 S&amp;P</div><div class="v green">+0,32 %</div></div></div>
+<h2>Lecture du régime</h2><div class="card"><p>Régime classé <b class="amber">TRANSITION · confirmé</b> avec 3/5 signaux. La MM200 du S&amp;P était en hausse de 0,50 % sur 20 séances. Le SOX reste le signal le plus faible.</p><p class="tiny">Instantané du classeur, pas une mesure de marché au 29/12/2026. Aucune valeur n’était dans sa zone d’accumulation.</p></div>
+<div class="banner redline">Phase 3 : <b>BLOQUER</b>. Le contrôle indépendant du SOX / MM200 et le recoupement des chiffres du scanner étaient « NON TESTÉ ».</div>
 </section>
 <section class="view" id="calendar">
-<div class="bar">CALENDRIER · AGENDA ÉCONOMIQUE</div>
-<div class="tabs">
-<button class="active" data-cal="agenda">AGENDA</button>
-<button data-cal="released">PUBLIÉS</button>
-<button data-cal="banks">BANQUES</button>
-</div>
-<div id="events" class="empty">Actualisation du calendrier via Fair Economy, si la source répond.</div>
-<div class="notice">Les résultats publiés ne seront jamais déduits ou inventés.</div>
+<h1>Calendrier</h1><div class="banner">Le calendrier macro n’est pas alimenté dans cet export : taux US 2 ans, taux US 10 ans, CPI US et Brent sont indisponibles. Aucun événement futur n’est affiché sans source vérifiée.</div>
+<div class="card"><div class="k">État du flux</div><div class="v amber">NON CONNECTÉ</div><div class="tiny">À connecter à une source de calendrier avec date, heure, fuseau, consensus et résultat publié.</div></div>
 </section>
-<section class="view" id="watch">
-<div class="bar">WATCHLIST · 22 ACTIFS</div>
-<div class="tabs">
-<button class="active" data-group="all">TOUS</button>
-<button data-group="tech">TECH</button>
-<button data-group="health">SANTÉ</button>
-<button data-group="industry">INDUSTRIE</button>
-<button data-group="china">CHINE</button>
-<button data-group="crypto">CRYPTO</button>
-</div>
-<div id="assets"></div>
-</section>
-<footer class="foot">MARKET INTELLIGENCE TERMINAL · V1 HTML · données non garanties en temps réel · aucun tracking, publicité ou script tiers.</footer>
 </main>
+<footer>MARKET INTELLIGENCE TERMINAL V2 · Données historiques issues du classeur transmis · snapshot 23–24/12/2026 · aucun cours temps réel · vérifier les données avant toute décision.</footer>
 <script>
-"use strict";
-const HOSTS=new Set(["query1.finance.yahoo.com","nfs.faireconomy.media"]);
-const ASSETS=[
-["Alphabet A","GOOGL","tech"],["Amazon","AMZN","tech"],["Microsoft","MSFT","tech"],["Nvidia","NVDA","tech"],["Strategy","MSTR","tech"],["IREN","IREN","tech"],["Bitcoin","BTC-USD","crypto"],["Ethereum","ETH-USD","crypto"],["Hims","HIMS","health"],["ASML","ASML","tech"],["Novo Nordisk","NVO","health"],["Micron Technology","MU","tech"],["AMD","AMD","tech"],["Marvell","MRVL","tech"],["Canaan","CAN","tech"],["Sanofi","SAN.PA","health"],["Vallourec","VK.PA","industry"],["Linde","LIN","industry"],["Eli Lilly","LLY","health"],["Air Liquide","AI.PA","industry"],["Alibaba","BABA","china"],["JD.com","JD","china"]];
-let quotes={},events=[],activeCal="agenda";
 const $=id=>document.getElementById(id);
-function fetchSafe(url){const u=new URL(url);if(u.protocol!=="https:"||!HOSTS.has(u.hostname))throw Error("Domaine non autorisé");return fetch(u,{signal:AbortSignal.timeout(12000)});}
-function money(v,c){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:v>1000?1:2}).format(v)+" "+(c||"");}
-function renderAssets(group="all"){
-const list=ASSETS.filter(a=>group==="all"||a[2]===group);
-$("assets").innerHTML=list.map(a=>{
-const q=quotes[a[1]],ok=q&&Number.isFinite(q.price);
-const cls=ok&&Number.isFinite(q.change)?(q.change>=0?"green":"red"):"muted";
-return `<div class="asset"><div><b>${a[0]}</b><small>${a[1]}</small></div><div class="right"><b>${ok?money(q.price,q.currency):"INDISP."}</b><small class="${cls}">${ok&&Number.isFinite(q.change)?(q.change>0?"+":"")+q.change.toFixed(2).replace(".",",")+" %":"—"}</small></div></div>`;
-}).join("");
-}
-async function refreshQuotes(){
-let ok=0;
-for(const [name,symbol] of ASSETS){
-try{
-const r=await fetchSafe("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1d&interval=5m");
-if(!r.ok)throw Error("HTTP "+r.status);
-const j=await r.json(),x=j.chart?.result?.[0];
-if(!x)throw Error("Donnée absente");
-const closes=(x.indicators?.quote?.[0]?.close||[]).filter(Number.isFinite);
-const price=closes.length?closes[closes.length-1]:x.meta?.regularMarketPrice;
-const prev=x.meta?.chartPreviousClose||x.meta?.previousClose;
-if(!Number.isFinite(price))throw Error("Cours absent");
-quotes[symbol]={price,change:Number.isFinite(prev)?(price/prev-1)*100:null,currency:x.meta.currency||""};
-ok++;
-}catch(e){quotes[symbol]=null;}
-}
-$("available").textContent=ok+" / 22";
-$("updated").textContent=new Date().toLocaleTimeString("fr-FR");
-renderAssets(document.querySelector("[data-group].active")?.dataset.group||"all");
-renderMovers();
-$("status").textContent="COTATIONS · "+ok+"/22 reçues · "+new Date().toLocaleString("fr-FR");
-}
-function renderMovers(){
-const rows=ASSETS.map(a=>({a,q:quotes[a[1]]})).filter(x=>x.q&&Number.isFinite(x.q.change)).sort((x,y)=>Math.abs(y.q.change)-Math.abs(x.q.change)).slice(0,8);
-$("movers").innerHTML=rows.length?rows.map(x=>`<div class="asset"><b>${x.a[0]} <small>${x.a[1]}</small></b><b class="${x.q.change>=0?"green":"red"}">${x.q.change>0?"+":""}${x.q.change.toFixed(2).replace(".",",")} %</b></div>`).join(""):"Aucune variation exploitable reçue.";
-}
-async function refreshCalendar(){
-try{
-const r=await fetchSafe("https://nfs.faireconomy.media/ff_calendar_thisweek.json");
-if(!r.ok)throw Error("HTTP "+r.status);
-const j=await r.json();events=Array.isArray(j)?j:[];
-renderCalendar();
-}catch(e){$("events").textContent="Calendrier indisponible : "+e.message;}
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderCalendar(){
-const now=Date.now();
-const rows=events.filter(e=>e.date&&(!e.impact||/high|medium/i.test(e.impact))).map(e=>({...e,ts:Date.parse(e.date)})).filter(e=>Number.isFinite(e.ts)).sort((a,b)=>a.ts-b.ts);
-const shown=activeCal==="agenda"?rows.filter(e=>e.ts>now).slice(0,12):activeCal==="released"?rows.filter(e=>e.ts<=now&&e.ts>now-30*864e5).reverse().slice(0,12):[];
-if(activeCal==="banks"){$("events").innerHTML='<div class="empty">Décisions des banques centrales : N/D si absentes du flux.</div>';return;}
-$("events").innerHTML=shown.length?shown.map(e=>{
-const d=new Date(e.ts),days=Math.ceil((e.ts-now)/864e5);
-return `<div class="row"><div><div class="day">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"short"})}</div><div>${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</div></div><div><div class="name">${esc(e.title||"Événement")}</div><div class="sub"><span class="tag">${esc(e.country||"")}</span> · PRÉV ${esc(e.forecast||"N/D")} · AV ${esc(e.previous||"N/D")}</div></div><div class="count">${days===0?"AUJ.":"J-"+days}<div class="sub">${esc(e.impact||"")}</div></div></div>`;
-}).join(""):"Aucun événement dans cette vue.";
-}
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
-document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
-document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===b.dataset.view));
-});
-document.querySelectorAll("[data-group]").forEach(b=>b.onclick=()=>{
-document.querySelectorAll("[data-group]").forEach(x=>x.classList.toggle("active",x===b));
-renderAssets(b.dataset.group);
-});
-document.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{
-document.querySelectorAll("[data-cal]").forEach(x=>x.classList.toggle("active",x===b));
-activeCal=b.dataset.cal;renderCalendar();
-});
-$("refresh").onclick=async()=>{
-$("refresh").disabled=true;$("status").textContent="ACTUALISATION EN COURS…";
-await refreshQuotes();await refreshCalendar();$("refresh").disabled=false;
-};
-function tick(){$("clock").textContent=new Date().toLocaleTimeString("fr-FR");}
-setInterval(tick,1000);tick();renderAssets();
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+tick();setInterval(tick,15000);
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');}));
+$('refresh').addEventListener('click',()=>{$('refresh').textContent='✓ SNAPSHOT LOCAL';setTimeout(()=>$('refresh').textContent='↻ ACTUALISER',1800);});
 </script>
-</body>
-</html>
+</body></html>
